@@ -81,9 +81,11 @@ Seal with `kubeseal` (CLI: `mise use -g kubeseal`; controller `sealed-secrets-co
 `export SEALED_SECRETS_CONTROLLER_NAMESPACE=sealed-secrets` saves passing `--controller-namespace`):
 
 ```bash
-kubectl create secret generic NAME -n NAMESPACE --from-literal=key=value --dry-run=client -o yaml \
-  | kubeseal --controller-namespace sealed-secrets -o yaml > path/in/repo/NAME.sealed.yaml
+CLUSTER=local scripts/seal-secret.sh APP NAMESPACE NAME key=value
 ```
+
+It writes `clusters/<cluster>/secrets/APP/NAME.sealed.yaml`. Run it without arguments for the
+other ways to pass values and for the kube context it picks for each cluster.
 
 Back up the controller key (keep it outside git) so sealed secrets survive a cluster rebuild:
 
