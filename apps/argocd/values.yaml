@@ -3,6 +3,10 @@ dex:
 configs:
   params:
     server.insecure: true
+  cm:
+    # The banner's text and color are set per cluster, in clusters/<cluster>/patches/argocd.yaml.
+    ui.bannerpermanent: "true"
+    ui.bannerposition: top
 server:
   ingress:
     enabled: true

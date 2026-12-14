@@ -3,3 +3,9 @@
   value:
     global:
       domain: argocd.localhost
+    configs:
+      cm:
+        ui.bannercontent: "Environment: Local"
+      styles: |
+        .ui-banner { background: #1b7f3b !important; }
+        .ui-banner, .ui-banner a { color: #fff !important; }

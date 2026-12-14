@@ -4,3 +4,9 @@
   value:
     global:
       domain: argocd.dev.example.com
+    configs:
+      cm:
+        ui.bannercontent: "Environment: Development"
+      styles: |
+        .ui-banner { background: #1f5fbf !important; }
+        .ui-banner, .ui-banner a { color: #fff !important; }
