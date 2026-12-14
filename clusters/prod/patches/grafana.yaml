@@ -1,0 +1,7 @@
+# TODO: placeholder hostname
+- op: add
+  path: /spec/sources/0/helm/valuesObject
+  value:
+    ingress:
+      hosts:
+        - grafana.example.com

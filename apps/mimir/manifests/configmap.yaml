@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mimir-config
+  namespace: monitoring
+data:
+  mimir.yaml: |
+    # Monolithic Mimir (-target=all), single replica, local filesystem storage.
+    multitenancy_enabled: false
+    usage_stats:
+      enabled: false
+    server:
+      http_listen_port: 9009
+      grpc_listen_port: 9095
+      log_level: warn
+    common:
+      storage:
+        backend: filesystem
+        filesystem:
+          dir: /data/objects
+    blocks_storage:
+      storage_prefix: blocks
+      bucket_store:
+        sync_dir: /data/tsdb-sync
+      tsdb:
+        dir: /data/tsdb
+    ruler_storage:
+      storage_prefix: rules
+    alertmanager_storage:
+      storage_prefix: alertmanager
+    alertmanager:
+      data_dir: /data/alertmanager
+      sharding_ring:
+        kvstore:
+          store: inmemory
+        replication_factor: 1
+    compactor:
+      data_dir: /data/compactor
+      sharding_ring:
+        kvstore:
+          store: inmemory
+    distributor:
+      ring:
+        kvstore:
+          store: inmemory
+    ingester:
+      ring:
+        kvstore:
+          store: inmemory
+        replication_factor: 1
+    store_gateway:
+      sharding_ring:
+        kvstore:
+          store: inmemory
+        replication_factor: 1
+    ruler:
+      rule_path: /data/ruler
+      ring:
+        kvstore:
+          store: inmemory
+    query_scheduler:
+      service_discovery_mode: dns
+    limits:
+      # Generous defaults for a dev cluster.
+      ingestion_rate: 100000
+      ingestion_burst_size: 1000000
+      max_global_series_per_user: 0
+      # Keep metrics 90 days max.
+      compactor_blocks_retention_period: 2160h
+      native_histograms_ingestion_enabled: true
+      otel_metric_suffixes_enabled: true

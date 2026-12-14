@@ -1,0 +1,19 @@
+tempo:
+  reportingEnabled: false
+  # Keep traces 90 days max.
+  retention: 2160h
+  # Span metrics + service graph, written to Mimir.
+  metricsGenerator:
+    enabled: true
+    remoteWriteUrl: http://mimir.monitoring.svc:9009/api/v1/push
+    storage:
+      path: /var/tempo/generator
+  overrides:
+    defaults:
+      metrics_generator:
+        processors:
+          - service-graphs
+          - span-metrics
+persistence:
+  enabled: true
+  size: 10Gi

@@ -1,0 +1,5 @@
+- op: add
+  path: /spec/sources/0/helm/valuesObject
+  value:
+    global:
+      domain: argocd.localhost

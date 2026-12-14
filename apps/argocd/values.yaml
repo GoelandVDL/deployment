@@ -1,0 +1,9 @@
+dex:
+  enabled: false
+configs:
+  params:
+    server.insecure: true
+server:
+  ingress:
+    enabled: true
+    ingressClassName: traefik

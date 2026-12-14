@@ -1,0 +1,5 @@
+# GitHub token used to bootstrap the Argo CD repo credential
+.token
+# Sealed Secrets controller key backups: keep OUTSIDE git
+*.key
+sealed-secrets-key-backup*.yaml

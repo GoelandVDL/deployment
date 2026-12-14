@@ -1,0 +1,21 @@
+# Everything the prod cluster runs, with its overrides.
+resources:
+  - ../../apps/argocd
+  - ../../apps/sealed-secrets
+  - ../../apps/grafana
+  - ../../apps/mimir
+  - ../../apps/loki
+  - ../../apps/tempo
+patches:
+  - path: patches/argocd.yaml
+    target:
+      kind: Application
+      name: argocd
+  - path: patches/grafana.yaml
+    target:
+      kind: Application
+      name: grafana
+  - path: patches/mimir.yaml
+    target:
+      kind: Application
+      name: mimir
