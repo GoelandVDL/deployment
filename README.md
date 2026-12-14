@@ -12,6 +12,7 @@ Each cluster runs its own Argo CD, which syncs `clusters/<cluster>` from `main`.
 | `mimir` | Metrics (monolithic, plain manifests: no single-pod chart exists) | `monitoring` |
 | `loki` | Logs (single binary) | `monitoring` |
 | `tempo` | Traces (single binary), span metrics + service graph into Mimir | `monitoring` |
+| `otel-collector` | Single OTLP endpoint for apps, forwards to Mimir, Loki and Tempo | `monitoring` |
 
 Each LGTM component is one pod on a `local-path` volume, and keeps data **90 days max**
 (Mimir `compactor_blocks_retention_period`, Loki `retention_period`, Tempo `retention`).
@@ -98,16 +99,18 @@ On a rebuilt cluster, before step 3: `kubectl create namespace sealed-secrets &&
 
 ## Observability: sending app telemetry
 
-Push from your apps, OTLP preferred (in-cluster addresses):
+Send OTLP from your apps to the collector, whatever the signal:
 
-| Signal | OTLP | Other |
-| --- | --- | --- |
-| Metrics | `http://mimir.monitoring.svc:9009/otlp` (HTTP) | Prometheus remote write `http://mimir.monitoring.svc:9009/api/v1/push` |
-| Logs | `http://loki.monitoring.svc:3100/otlp` (HTTP) | Loki push `http://loki.monitoring.svc:3100/loki/api/v1/push` |
-| Traces | `tempo.monitoring.svc:4317` (gRPC), `http://tempo.monitoring.svc:4318` (HTTP) | Jaeger, Zipkin `:9411` |
+```
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.monitoring.svc:4318   # HTTP
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.monitoring.svc:4317   # gRPC
+```
 
-Nothing scrapes Prometheus `/metrics` endpoints: apps push. To scrape, add a collector
-(Grafana Alloy or the OpenTelemetry Collector) as another app that remote-writes to Mimir.
+It adds Kubernetes attributes and forwards to Mimir, Loki and Tempo. Container stdout is not
+collected.
+
+Nothing scrapes Prometheus `/metrics` endpoints: apps push. To scrape, add a
+`prometheus` receiver to `apps/otel-collector/values.yaml`.
 
 ## UI
 

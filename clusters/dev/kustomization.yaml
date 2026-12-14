@@ -6,6 +6,7 @@ resources:
   - ../../apps/mimir
   - ../../apps/loki
   - ../../apps/tempo
+  - ../../apps/otel-collector
 patches:
   - path: patches/argocd.yaml
     target:
