@@ -1,6 +1,14 @@
 - op: add
   path: /spec/sources/0/helm/valuesObject
   value:
+    admin:
+      existingSecret: grafana-admin
     ingress:
       hosts:
         - grafana.localhost
+- op: add
+  path: /spec/sources/-
+  value:
+    repoURL: https://github.com/GoelandVDL/deployment.git
+    targetRevision: main
+    path: clusters/local/secrets/grafana

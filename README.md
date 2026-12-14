@@ -57,10 +57,10 @@ kubectl -n argocd create secret generic repo-deployment \
   --from-literal=username=git \
   --from-file=password=<(tr -d '\r\n' < .token) --dry-run=client -o yaml \
   | kubectl label --local -f - argocd.argoproj.io/secret-type=repository -o yaml \
-  | kubeseal --controller-namespace sealed-secrets -o yaml > clusters/$CLUSTER/secrets/repo-deployment.sealed.yaml
+  | kubeseal --controller-namespace sealed-secrets -o yaml > clusters/$CLUSTER/secrets/argocd/repo-deployment.sealed.yaml
 ```
 
-(`mkdir -p clusters/$CLUSTER/secrets` first.) Then add this patch to
+(`mkdir -p clusters/$CLUSTER/secrets/argocd` first.) Then add this patch to
 `clusters/<cluster>/patches/argocd.yaml` and push:
 
 ```yaml
@@ -69,13 +69,13 @@ kubectl -n argocd create secret generic repo-deployment \
   value:
     repoURL: https://github.com/GoelandVDL/deployment.git
     targetRevision: main
-    path: clusters/<cluster>/secrets
+    path: clusters/<cluster>/secrets/argocd
 ```
 
 ## Secrets
 
 Each cluster has its own controller key: seal against the target cluster, keep the result in
-`clusters/<cluster>/secrets/`, and back up each key separately.
+`clusters/<cluster>/secrets/<app>/`, and back up each key separately.
 
 Seal with `kubeseal` (CLI: `mise use -g kubeseal`; controller `sealed-secrets-controller` in `sealed-secrets`, key renewal disabled;
 `export SEALED_SECRETS_CONTROLLER_NAMESPACE=sealed-secrets` saves passing `--controller-namespace`):
@@ -119,7 +119,16 @@ loopback), user `admin`. On a fresh install the initial password is in
 change it in the UI, then delete that secret.
 
 <http://grafana.localhost>, user `admin`, password in
-`kubectl -n monitoring get secret grafana -o jsonpath='{.data.admin-password}' | base64 -d`.
+`kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d`.
+It comes from `clusters/local/secrets/grafana/`. Grafana only reads it when it creates its database,
+so after changing it run:
+
+```bash
+kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d \
+  | kubectl -n monitoring exec -i deploy/grafana -c grafana -- grafana cli admin reset-admin-password --password-from-stdin
+```
+
+`dev` and `prod` have no sealed password yet, so the chart generates one into the `grafana` secret.
 
 ## Layout
 
