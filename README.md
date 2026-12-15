@@ -4,15 +4,15 @@ GitOps for the `local`, `dev` and `prod` clusters: Argo CD using the app-of-apps
 Each cluster runs its own Argo CD, which syncs `clusters/<cluster>` from `main`.
 `local` is a k3s cluster. The `dev` and `prod` hostnames are still placeholders.
 
-| App | What | Namespace |
-| --- | --- | --- |
-| `argocd` | Argo CD, manages itself | `argocd` |
+| App              | What                                                               | Namespace        |
+| ---------------- | ------------------------------------------------------------------ | ---------------- |
+| `argocd`         | Argo CD, manages itself                                            | `argocd`         |
 | `sealed-secrets` | Sealed Secrets controller, for `kubeseal`-encrypted secrets in git | `sealed-secrets` |
-| `grafana` | Grafana, with Mimir/Loki/Tempo datasources | `monitoring` |
-| `mimir` | Metrics (monolithic, plain manifests: no single-pod chart exists) | `monitoring` |
-| `loki` | Logs (single binary) | `monitoring` |
-| `tempo` | Traces (single binary), span metrics + service graph into Mimir | `monitoring` |
-| `otel-collector` | Single OTLP endpoint for apps, forwards to Mimir, Loki and Tempo | `monitoring` |
+| `grafana`        | Grafana, with Mimir/Loki/Tempo datasources                         | `monitoring`     |
+| `mimir`          | Metrics (monolithic, plain manifests: no single-pod chart exists)  | `monitoring`     |
+| `loki`           | Logs (single binary)                                               | `monitoring`     |
+| `tempo`          | Traces (single binary), span metrics + service graph into Mimir    | `monitoring`     |
+| `otel-collector` | Single OTLP endpoint for apps, forwards to Mimir, Loki and Tempo   | `monitoring`     |
 
 Each LGTM component is one pod on a `local-path` volume, and keeps data **90 days max**
 (Mimir `compactor_blocks_retention_period`, Loki `retention_period`, Tempo `retention`).
@@ -75,11 +75,21 @@ kubectl -n argocd create secret generic repo-deployment \
 
 ## Secrets
 
-Each cluster has its own controller key: seal against the target cluster, keep the result in
-`clusters/<cluster>/secrets/<app>/`, and back up each key separately.
+### Sealed Secret Controller
 
-Seal with `kubeseal` (CLI: `mise use -g kubeseal`; controller `sealed-secrets-controller` in `sealed-secrets`, key renewal disabled;
-`export SEALED_SECRETS_CONTROLLER_NAMESPACE=sealed-secrets` saves passing `--controller-namespace`):
+Each cluster has its own controller key, back up each key separately:
+
+```bash
+# for each cluster run
+kubectl -n sealed-secrets get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml \
+  > sealed-secrets-key-backup.yaml
+```
+
+On a rebuilt cluster, before step 3: `kubectl create namespace sealed-secrets && kubectl apply -f sealed-secrets-key-backup.yaml`.
+
+### Creating new secrets
+
+This helper script easily let's you create a secret against the target cluster:
 
 ```bash
 CLUSTER=local scripts/seal-secret.sh APP NAMESPACE NAME key=value
@@ -87,15 +97,6 @@ CLUSTER=local scripts/seal-secret.sh APP NAMESPACE NAME key=value
 
 It writes `clusters/<cluster>/secrets/APP/NAME.sealed.yaml`. Run it without arguments for the
 other ways to pass values and for the kube context it picks for each cluster.
-
-Back up the controller key (keep it outside git) so sealed secrets survive a cluster rebuild:
-
-```bash
-kubectl -n sealed-secrets get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml \
-  > sealed-secrets-key-backup.yaml
-```
-
-On a rebuilt cluster, before step 3: `kubectl create namespace sealed-secrets && kubectl apply -f sealed-secrets-key-backup.yaml`.
 
 ## Observability: sending app telemetry
 
@@ -132,6 +133,43 @@ kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-passwor
 ```
 
 `dev` and `prod` have no sealed password yet, so the chart generates one into the `grafana` secret.
+
+## CI
+
+Pull requests run these checks (Dagger module in `.dagger/modules/ci/`, workflow in
+`.github/workflows/ci.yaml`):
+
+| Check             | What                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `yamllint`        | YAML style and syntax, rules in `.yamllint`                                                                                      |
+| `kustomize-build` | `kustomize build` of every cluster, its Mimir overlay and every app                                                              |
+| `schema`          | The same output, plus `clusters/*/secrets`, validated with kubeconform against the Kubernetes and Argo CD / SealedSecret schemas |
+| `gitleaks`        | Secret scan, config in `.gitleaks.toml`                                                                                          |
+
+Run them locally (Docker and the [Dagger CLI](https://docs.dagger.io/) `v1.0.0-beta.31` needed):
+
+```bash
+dagger check                      # all
+dagger check --check ci/schema    # one
+```
+
+`go-sdk/generate/stale` also runs: it fails if the generated code in `.dagger/modules/ci` is out of
+date. Fix it with `dagger generate`.
+
+Helm charts are not rendered here, so a wrong value passed to a chart is not caught.
+
+## Dependency updates
+
+[Renovate](https://docs.renovatebot.com/) (`renovate.json`) opens pull requests against `dev` on Mondays before 6am for:
+
+- the Helm chart versions in `apps/*/application.yaml`
+- the Mimir image in `apps/mimir/manifests/`
+- the CI tools in `.dagger/modules/ci/main.go` (one grouped pull request)
+- the GitHub Action in `.github/workflows/ci.yaml`
+
+Not covered: the Dagger CLI version (`DAGGER_VERSION` in the workflow, bump it with `dagger generate`
+and commit `dagger.lock`) and the Dagger SDK. After a CI tool bump, run `dagger check` once and
+commit the `dagger.lock` change to pin the new image digest.
 
 ## Layout
 

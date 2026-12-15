@@ -1,0 +1,76 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigestsToSemver"
+  ],
+  "baseBranchPatterns": [
+    "dev"
+  ],
+  "enabledManagers": [
+    "argocd",
+    "kubernetes",
+    "github-actions",
+    "custom.regex"
+  ],
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "prConcurrentLimit": 5,
+  "argocd": {
+    "managerFilePatterns": [
+      "/^apps/[^/]+/application\\.yaml$/"
+    ]
+  },
+  "kubernetes": {
+    "managerFilePatterns": [
+      "/^apps/[^/]+/manifests/.+\\.yaml$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "description": "Container images in the CI module",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.dagger/modules/ci/main\\.go$/"
+      ],
+      "matchStrings": [
+        "\"(?<depName>[a-z0-9][a-z0-9./_-]*/[a-z0-9./_-]+|python):(?<currentValue>v?\\d[^\"]*)\""
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "yamllint version in the CI module",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.dagger/modules/ci/main\\.go$/"
+      ],
+      "matchStrings": [
+        "yamllintVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "yamllint",
+      "datasourceTemplate": "pypi"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One pull request for the tools the CI checks run",
+      "matchFileNames": [
+        ".dagger/modules/ci/main.go"
+      ],
+      "groupName": "CI tools",
+      "labels": [
+        "ci"
+      ]
+    },
+    {
+      "description": "Charts and images the clusters run",
+      "matchFileNames": [
+        "apps/**"
+      ],
+      "labels": [
+        "deployment"
+      ]
+    }
+  ]
+}
