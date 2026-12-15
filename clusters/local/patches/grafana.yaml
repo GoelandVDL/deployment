@@ -10,5 +10,5 @@
   path: /spec/sources/-
   value:
     repoURL: https://github.com/GoelandVDL/deployment.git
-    targetRevision: main
+    targetRevision: dev
     path: clusters/local/secrets/grafana

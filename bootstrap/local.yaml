@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/GoelandVDL/deployment.git
-    targetRevision: main
+    targetRevision: dev
     path: clusters/local
   destination:
     server: https://kubernetes.default.svc

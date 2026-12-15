@@ -1,3 +1,6 @@
 - op: replace
   path: /spec/source/path
   value: clusters/dev/mimir
+- op: replace
+  path: /spec/source/targetRevision
+  value: dev

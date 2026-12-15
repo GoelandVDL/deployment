@@ -20,3 +20,11 @@ patches:
     target:
       kind: Application
       name: mimir
+  # Follow the dev branch. Add new Helm apps to this list.
+  - target:
+      kind: Application
+      name: ^(argocd|sealed-secrets|grafana|loki|tempo|otel-collector)$
+    patch: |-
+      - op: replace
+        path: /spec/sources/1/targetRevision
+        value: dev
