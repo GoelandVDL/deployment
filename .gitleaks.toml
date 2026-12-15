@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+# Sealed Secrets ciphertext is high-entropy, so the generic rule flags it, but it is safe to commit.
+# Scoped to that rule, the ciphertext prefix and *.sealed.yaml files, so a plain secret hidden in
+# one of them is still reported.
+[[allowlists]]
+description = "Sealed Secrets ciphertext"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''\.sealed\.yaml$''']
+regexes = ['''^Ag[A-Za-z0-9+/=]{100,}$''']
