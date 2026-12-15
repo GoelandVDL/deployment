@@ -1,7 +1,8 @@
 # deployment
 
 GitOps for the `local`, `dev` and `prod` clusters: Argo CD using the app-of-apps pattern.
-Each cluster runs its own Argo CD, which syncs `clusters/<cluster>` from `main`.
+Each cluster runs its own Argo CD, which syncs `clusters/<cluster>`: `local` and `dev` from the `dev` branch,
+`prod` from `main` (protected, changes arrive by approved pull request).
 `local` is a k3s cluster. The `dev` and `prod` hostnames are still placeholders.
 
 | App              | What                                                               | Namespace        |
@@ -69,7 +70,7 @@ kubectl -n argocd create secret generic repo-deployment \
   path: /spec/sources/-
   value:
     repoURL: https://github.com/GoelandVDL/deployment.git
-    targetRevision: main
+    targetRevision: <branch>   # the cluster's branch
     path: clusters/<cluster>/secrets/argocd
 ```
 
