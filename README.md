@@ -75,11 +75,21 @@ kubectl -n argocd create secret generic repo-deployment \
 
 ## Secrets
 
-Each cluster has its own controller key: seal against the target cluster, keep the result in
-`clusters/<cluster>/secrets/<app>/`, and back up each key separately.
+### Sealed Secret Controller
 
-Seal with `kubeseal` (CLI: `mise use -g kubeseal`; controller `sealed-secrets-controller` in `sealed-secrets`, key renewal disabled;
-`export SEALED_SECRETS_CONTROLLER_NAMESPACE=sealed-secrets` saves passing `--controller-namespace`):
+Each cluster has its own controller key, back up each key separately:
+
+```bash
+# for each cluster run
+kubectl -n sealed-secrets get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml \
+  > sealed-secrets-key-backup.yaml
+```
+
+On a rebuilt cluster, before step 3: `kubectl create namespace sealed-secrets && kubectl apply -f sealed-secrets-key-backup.yaml`.
+
+### Creating new secrets
+
+This helper script easily let's you create a secret against the target cluster:
 
 ```bash
 CLUSTER=local scripts/seal-secret.sh APP NAMESPACE NAME key=value
@@ -87,15 +97,6 @@ CLUSTER=local scripts/seal-secret.sh APP NAMESPACE NAME key=value
 
 It writes `clusters/<cluster>/secrets/APP/NAME.sealed.yaml`. Run it without arguments for the
 other ways to pass values and for the kube context it picks for each cluster.
-
-Back up the controller key (keep it outside git) so sealed secrets survive a cluster rebuild:
-
-```bash
-kubectl -n sealed-secrets get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml \
-  > sealed-secrets-key-backup.yaml
-```
-
-On a rebuilt cluster, before step 3: `kubectl create namespace sealed-secrets && kubectl apply -f sealed-secrets-key-backup.yaml`.
 
 ## Observability: sending app telemetry
 
