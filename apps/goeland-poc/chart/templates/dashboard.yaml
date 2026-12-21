@@ -1,11 +1,14 @@
-# Grafana dashboard, loaded by the sidecar of the grafana app (apps/grafana/values.yaml).
+# Grafana dashboards (files/dashboards/*.json), loaded by the sidecar of the grafana app
+# (apps/grafana/values.yaml). One key per dashboard.
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: goeland-poc-dashboard
+  name: goeland-poc-dashboards
   labels:
     {{- include "goeland-poc.labels" . | nindent 4 }}
     grafana_dashboard: "1"
 data:
-  goeland-poc.json: |-
-    {{- .Files.Get "files/dashboard.json" | nindent 4 }}
+  {{- range $path, $_ := .Files.Glob "files/dashboards/*.json" }}
+  {{ base $path }}: |-
+    {{- $.Files.Get $path | nindent 4 }}
+  {{- end }}
