@@ -1,0 +1,11 @@
+# Grafana dashboard, loaded by the sidecar of the grafana app (apps/grafana/values.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: goeland-poc-dashboard
+  labels:
+    {{- include "goeland-poc.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  goeland-poc.json: |-
+    {{- .Files.Get "files/dashboard.json" | nindent 4 }}

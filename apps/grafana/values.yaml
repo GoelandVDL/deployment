@@ -51,3 +51,13 @@ datasources:
             enabled: true
           lokiSearch:
             datasourceUid: loki
+# Dashboards come from ConfigMaps labelled grafana_dashboard=1, in any namespace
+# (e.g. apps/goeland-poc/chart/templates/dashboard.yaml).
+sidecar:
+  dashboards:
+    enabled: true
+    label: grafana_dashboard
+    labelValue: "1"
+    searchNamespace: ALL
+    provider:
+      allowUiUpdates: false
