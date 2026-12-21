@@ -34,6 +34,15 @@ alternateConfig:
           endpoint: ${env:MY_POD_IP}:4317
         http:
           endpoint: ${env:MY_POD_IP}:4318
+    # Apps that only expose Prometheus metrics. The goeland-poc app (local cluster only; the
+    # scrape just fails where it is absent).
+    prometheus:
+      config:
+        scrape_configs:
+          - job_name: goeland-poc
+            scrape_interval: 30s
+            static_configs:
+              - targets: [goeland-poc-metrics.goeland-poc.svc:9464]
   processors:
     memory_limiter:
       check_interval: 5s
@@ -54,7 +63,7 @@ alternateConfig:
       - health_check
     pipelines:
       metrics:
-        receivers: [otlp]
+        receivers: [otlp, prometheus]
         processors: [memory_limiter, batch]
         exporters: [otlp_http/mimir]
       logs:
