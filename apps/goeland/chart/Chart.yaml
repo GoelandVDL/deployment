@@ -1,0 +1,7 @@
+apiVersion: v2
+name: goeland
+description: Goéland POC server with its PostGIS database (CloudNativePG)
+type: application
+version: 0.1.0
+# Informational: the image that runs is values.yaml image.tag.
+appVersion: "0.37.0"

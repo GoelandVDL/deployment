@@ -1,0 +1,68 @@
+image:
+  repository: ghcr.io/lao-tseu-is-alive/go-cloud-k8s-poc-2026
+  tag: 0.37.0
+  pullPolicy: IfNotPresent
+
+# Name of an existing Secret (sealed in git, see README) with the settings that are
+# secret: GOELAND_DEV_TOKEN in auth mode dev, JWT_SECRET and JWT_ISSUER_ID in jwt.
+existingSecret: goeland-secrets
+
+# Environment of the server: the ConfigMap. Everything the server reads is documented in
+# docs/PRODUCTION_READINESS.md of the go-cloud-k8s-poc-2026 repository. The database
+# settings (DB_*) are derived from `database` below and cannot be set here.
+config:
+  GOELAND_LISTEN_ADDRESS: 0.0.0.0:8080
+  # Prometheus metrics, own port, not exposed by the Service.
+  GOELAND_METRICS_ADDRESS: 0.0.0.0:9464
+  GOELAND_AUTH_MODE: dev
+  GOELAND_DEV_USER_ID: "1"
+  GOELAND_DEV_USER_EMAIL: dev@localhost
+  GOELAND_DEV_USER_NAME: Goéland Dev User
+  GOELAND_DEV_USER_ADMIN: "true"
+  GOELAND_DB_MAX_CONNECTIONS: "10"
+  # Eliminations are only simulated; "true" destroys records for good (docs/RETENTION.md).
+  GOELAND_DISPOSAL_ENABLED: "false"
+  LOG_LEVEL: info
+
+ingress:
+  enabled: true
+  className: traefik
+  # Required when the ingress is enabled.
+  host: ""
+
+# Uploaded documents and case exports. Node-local storage: one replica, never two writers.
+persistence:
+  size: 5Gi
+  storageClass: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+# PostGIS by CloudNativePG (the operator is the cnpg app). Two roles (GLD-046):
+# `owner` owns the schema and runs the migrations (init container, password in the
+# <clusterName>-app secret the operator generates); `appRole` runs the server, limited to
+# rows, with the password of the Secret `appRoleSecret` (type kubernetes.io/basic-auth,
+# keys username and password, sealed in git). The server reaches the database with
+# sslmode=verify-full against the cluster's CA (<clusterName>-ca secret).
+database:
+  clusterName: goeland-db
+  name: goeland
+  owner: goeland
+  appRole: goeland_app
+  appRoleSecret: goeland-db-runtime
+  instances: 1
+  # PostGIS, pgcrypto, pg_trgm and unaccent are needed (docs/PRODUCTION_READINESS.md §1).
+  image: "ghcr.io/cloudnative-pg/postgis:17-3.5@sha256:4db9bca5c2ce024ccf297ce3ce879d1d93a936149badae045c1fd77c7c9adc08"
+  storage:
+    size: 5Gi
+    storageClass: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi

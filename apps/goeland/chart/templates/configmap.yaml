@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: goeland-config
+  labels:
+    {{- include "goeland.labels" . | nindent 4 }}
+data:
+  {{- range $key, $value := .Values.config }}
+  {{ $key }}: {{ $value | toString | quote }}
+  {{- end }}
+  # The database: the CloudNativePG read-write service, verified against its CA.
+  DB_HOST: {{ printf "%s-rw" .Values.database.clusterName | quote }}
+  DB_PORT: "5432"
+  DB_NAME: {{ .Values.database.name | quote }}
+  DB_SSL_MODE: verify-full
+  PGSSLROOTCERT: /etc/goeland/db-ca/ca.crt
+  # The server never migrates; the migrate init container does and grants the runtime role.
+  GOELAND_DB_MIGRATE: verify
+  GOELAND_DB_APP_ROLE: {{ .Values.database.appRole | quote }}
+  GOELAND_DOCUMENT_PATH: /data/documents

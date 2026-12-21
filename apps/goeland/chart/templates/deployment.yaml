@@ -1,0 +1,124 @@
+{{- $image := printf "%s:%s" .Values.image.repository .Values.image.tag }}
+{{- $db := .Values.database }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: goeland
+  labels:
+    {{- include "goeland.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # node-local blob storage: never two writers
+  selector:
+    matchLabels:
+      {{- include "goeland.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "goeland.labels" . | nindent 8 }}
+      annotations:
+        # A changed configuration restarts the pod.
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1221
+        runAsGroup: 1221
+        fsGroup: 1221
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 20
+      initContainers:
+        # Applies the migrations as the schema owner, grants the runtime role, exits.
+        - name: migrate
+          image: {{ $image }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["./goeland-server", "migrate"]
+          envFrom:
+            - configMapRef:
+                name: goeland-config
+            - secretRef:
+                name: {{ .Values.existingSecret }}
+          env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $db.clusterName }}-app
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $db.clusterName }}-app
+                  key: password
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          volumeMounts:
+            - name: db-ca
+              mountPath: /etc/goeland/db-ca
+              readOnly: true
+      containers:
+        - name: goeland
+          image: {{ $image }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9464
+              name: metrics
+          envFrom:
+            - configMapRef:
+                name: goeland-config
+            - secretRef:
+                name: {{ .Values.existingSecret }}
+          env:
+            # The runtime role, not the schema owner.
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $db.appRoleSecret }}
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $db.appRoleSecret }}
+                  key: password
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          # The schema check runs before the listener binds.
+          readinessProbe:
+            httpGet: { path: /readiness, port: http }
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: documents
+              mountPath: /data/documents
+            - name: db-ca
+              mountPath: /etc/goeland/db-ca
+              readOnly: true
+      volumes:
+        - name: documents
+          persistentVolumeClaim:
+            claimName: goeland-documents
+        - name: db-ca
+          secret:
+            secretName: {{ $db.clusterName }}-ca
+            items:
+              - key: ca.crt
+                path: ca.crt

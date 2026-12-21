@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: goeland
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    # The chart lives in this repository; a cluster overrides its values in
+    # clusters/<cluster>/patches/goeland.yaml (valuesObject).
+    - repoURL: https://github.com/GoelandVDL/deployment.git
+      targetRevision: main
+      path: apps/goeland/chart
+      helm:
+        releaseName: goeland
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: goeland
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      # The CNPG Cluster kind exists once the cnpg app is synced.
+      - SkipDryRunOnMissingResource=true
