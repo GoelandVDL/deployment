@@ -11,6 +11,9 @@ Writes clusters/<cluster>/secrets/APP/NAME.sealed.yaml.
   KEY=@FILE   value read from FILE, byte for byte
   KEY         prompted for, not echoed
 
+Set SECRET_TYPE for a typed Secret (e.g. kubernetes.io/basic-auth with keys username and
+password, as the CloudNativePG roles want); the default is Opaque.
+
 Uses the kube context "default" for local, "dev" for dev and "prod" for prod.
 Set KUBE_CONTEXT to use another one.
 USAGE
@@ -57,7 +60,7 @@ done
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 out=$root/clusters/$CLUSTER/secrets/$app/$name.sealed.yaml
 
-kubectl create secret generic "$name" -n "$namespace" "${args[@]}" --dry-run=client -o yaml |
+kubectl create secret generic "$name" -n "$namespace" --type "${SECRET_TYPE:-Opaque}" "${args[@]}" --dry-run=client -o yaml |
   kubeseal --context "$context" --controller-namespace sealed-secrets \
     --controller-name sealed-secrets-controller -o yaml >"$tmp/sealed.yaml"
 
