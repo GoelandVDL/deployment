@@ -1,5 +1,5 @@
 # CloudNativePG operator. The databases are declared by the apps that need them
-# (postgresql.cnpg.io/v1 Cluster), e.g. apps/goeland/chart.
+# (postgresql.cnpg.io/v1 Cluster), e.g. apps/goeland-poc/chart.
 resources:
   requests:
     cpu: 50m

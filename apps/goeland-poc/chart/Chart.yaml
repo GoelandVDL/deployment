@@ -1,5 +1,5 @@
 apiVersion: v2
-name: goeland
+name: goeland-poc
 description: Goéland POC server with its PostGIS database (CloudNativePG)
 type: application
 version: 0.1.0

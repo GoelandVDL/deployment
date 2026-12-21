@@ -5,7 +5,7 @@ image:
 
 # Name of an existing Secret (sealed in git, see README) with the settings that are
 # secret: GOELAND_DEV_TOKEN in auth mode dev, JWT_SECRET and JWT_ISSUER_ID in jwt.
-existingSecret: goeland-secrets
+existingSecret: goeland-poc-secrets
 
 # Environment of the server: the ConfigMap. Everything the server reads is documented in
 # docs/PRODUCTION_READINESS.md of the go-cloud-k8s-poc-2026 repository. The database
@@ -53,7 +53,7 @@ database:
   name: goeland
   owner: goeland
   appRole: goeland_app
-  appRoleSecret: goeland-db-runtime
+  appRoleSecret: goeland-poc-db-runtime
   instances: 1
   # PostGIS, pgcrypto, pg_trgm and unaccent are needed (docs/PRODUCTION_READINESS.md §1).
   image: "ghcr.io/cloudnative-pg/postgis:17-3.5@sha256:4db9bca5c2ce024ccf297ce3ce879d1d93a936149badae045c1fd77c7c9adc08"

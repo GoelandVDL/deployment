@@ -10,10 +10,10 @@
       GOELAND_PUBLIC_URL: http://goeland.localhost
       # Traces to the collector (apps/otel-collector).
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.monitoring.svc:4318
-# GOELAND_DEV_TOKEN (goeland-secrets) and the password of the runtime database role (goeland-db-runtime).
+# GOELAND_DEV_TOKEN (goeland-poc-secrets) and the password of the runtime database role (goeland-poc-db-runtime).
 - op: add
   path: /spec/sources/-
   value:
     repoURL: https://github.com/GoelandVDL/deployment.git
     targetRevision: dev
-    path: clusters/local/secrets/goeland
+    path: clusters/local/secrets/goeland-poc

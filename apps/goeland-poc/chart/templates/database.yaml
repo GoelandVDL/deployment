@@ -3,7 +3,7 @@ kind: Cluster
 metadata:
   name: {{ .Values.database.clusterName }}
   labels:
-    {{- include "goeland.labels" . | nindent 4 }}
+    {{- include "goeland-poc.labels" . | nindent 4 }}
 spec:
   instances: {{ .Values.database.instances }}
   imageName: {{ .Values.database.image | quote }}

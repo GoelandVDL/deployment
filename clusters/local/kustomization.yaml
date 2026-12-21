@@ -8,7 +8,7 @@ resources:
   - ../../apps/tempo
   - ../../apps/otel-collector
   - ../../apps/cnpg
-  - ../../apps/goeland
+  - ../../apps/goeland-poc
 patches:
   - path: patches/argocd.yaml
     target:
@@ -22,12 +22,12 @@ patches:
     target:
       kind: Application
       name: mimir
-  - path: patches/goeland.yaml
+  - path: patches/goeland-poc.yaml
     target:
       kind: Application
-      name: goeland
+      name: goeland-poc
   # Follow the dev branch. Add new Helm apps (chart + `ref: values` source) to this list;
-  # goeland has its own patch, its chart is in this repository.
+  # goeland-poc has its own patch, its chart is in this repository.
   - target:
       kind: Application
       name: ^(argocd|sealed-secrets|grafana|loki|tempo|otel-collector|cnpg)$

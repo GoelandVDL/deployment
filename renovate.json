@@ -56,7 +56,7 @@
       "description": "Digest-pinned image string in the goeland chart values",
       "customType": "regex",
       "managerFilePatterns": [
-        "/^apps/goeland/chart/values\\.yaml$/"
+        "/^apps/goeland-poc/chart/values\\.yaml$/"
       ],
       "matchStrings": [
         "image: \"(?<depName>[^:\"]+):(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]+)\""
@@ -87,7 +87,7 @@
   ],
   "helm-values": {
     "managerFilePatterns": [
-      "/^apps/goeland/chart/values\\.yaml$/"
+      "/^apps/goeland-poc/chart/values\\.yaml$/"
     ]
   }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # get_k8s_dev_token.sh
-# Read GOELAND_DEV_TOKEN (auth mode "dev") from the Secret of the goeland app and put it on the
+# Read GOELAND_DEV_TOKEN (auth mode "dev") from the Secret of the goeland-poc app and put it on the
 # clipboard.
 #
 #   scripts/get_k8s_dev_token.sh                  # copy it to the clipboard
@@ -9,8 +9,8 @@
 #   scripts/get_k8s_dev_token.sh -c dev           # another cluster's kube context
 #
 # Usage: get_k8s_dev_token.sh [-n namespace] [-s secret] [-c kube-context] [-p]
-#   -n  namespace of the deployment      (default: goeland)
-#   -s  Secret holding GOELAND_DEV_TOKEN (default: goeland-secrets)
+#   -n  namespace of the deployment      (default: goeland-poc)
+#   -s  Secret holding GOELAND_DEV_TOKEN (default: goeland-poc-secrets)
 #   -c  kube context                     (default: the current one, or KUBE_CONTEXT)
 #   -p  print the token on stdout instead of copying it
 set -euo pipefail
@@ -20,8 +20,8 @@ usage() {
   exit "${1:-1}"
 }
 
-namespace=goeland
-secret=goeland-secrets
+namespace=goeland-poc
+secret=goeland-poc-secrets
 context=${KUBE_CONTEXT:-}
 print=false
 

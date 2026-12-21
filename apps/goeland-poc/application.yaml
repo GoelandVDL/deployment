@@ -1,21 +1,21 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: goeland
+  name: goeland-poc
   namespace: argocd
 spec:
   project: default
   sources:
     # The chart lives in this repository; a cluster overrides its values in
-    # clusters/<cluster>/patches/goeland.yaml (valuesObject).
+    # clusters/<cluster>/patches/goeland-poc.yaml (valuesObject).
     - repoURL: https://github.com/GoelandVDL/deployment.git
       targetRevision: main
-      path: apps/goeland/chart
+      path: apps/goeland-poc/chart
       helm:
-        releaseName: goeland
+        releaseName: goeland-poc
   destination:
     server: https://kubernetes.default.svc
-    namespace: goeland
+    namespace: goeland-poc
   syncPolicy:
     automated:
       prune: true

@@ -2,9 +2,9 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: goeland
+  name: goeland-poc
   labels:
-    {{- include "goeland.labels" . | nindent 4 }}
+    {{- include "goeland-poc.labels" . | nindent 4 }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   rules:
@@ -15,7 +15,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: goeland
+                name: goeland-poc
                 port:
                   name: http
 {{- end }}

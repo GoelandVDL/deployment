@@ -3,20 +3,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: goeland
+  name: goeland-poc
   labels:
-    {{- include "goeland.labels" . | nindent 4 }}
+    {{- include "goeland-poc.labels" . | nindent 4 }}
 spec:
   replicas: 1
   strategy:
     type: Recreate # node-local blob storage: never two writers
   selector:
     matchLabels:
-      {{- include "goeland.selector" . | nindent 6 }}
+      {{- include "goeland-poc.selector" . | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "goeland.labels" . | nindent 8 }}
+        {{- include "goeland-poc.labels" . | nindent 8 }}
       annotations:
         # A changed configuration restarts the pod.
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
@@ -38,7 +38,7 @@ spec:
           command: ["./goeland-server", "migrate"]
           envFrom:
             - configMapRef:
-                name: goeland-config
+                name: goeland-poc-config
             - secretRef:
                 name: {{ .Values.existingSecret }}
           env:
@@ -65,7 +65,7 @@ spec:
               mountPath: /etc/goeland/db-ca
               readOnly: true
       containers:
-        - name: goeland
+        - name: goeland-poc
           image: {{ $image }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
@@ -75,7 +75,7 @@ spec:
               name: metrics
           envFrom:
             - configMapRef:
-                name: goeland-config
+                name: goeland-poc-config
             - secretRef:
                 name: {{ .Values.existingSecret }}
           env:
@@ -115,7 +115,7 @@ spec:
       volumes:
         - name: documents
           persistentVolumeClaim:
-            claimName: goeland-documents
+            claimName: goeland-poc-documents
         - name: db-ca
           secret:
             secretName: {{ $db.clusterName }}-ca

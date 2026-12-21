@@ -4,7 +4,7 @@ metadata:
   name: cnpg
   namespace: argocd
   annotations:
-    # The goeland app needs the Cluster CRD: the root app syncs this one first.
+    # The goeland-poc app needs the Cluster CRD: the root app syncs this one first.
     argocd.argoproj.io/sync-wave: "-1"
 spec:
   project: default
