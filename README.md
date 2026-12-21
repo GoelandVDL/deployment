@@ -176,8 +176,8 @@ loopback), user `admin`. On a fresh install the initial password is in
 `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d`;
 change it in the UI, then delete that secret.
 
-<http://goeland.localhost>: the Goéland SPA, sign in with the dev token
-(`kubectl -n goeland get secret goeland-secrets -o jsonpath='{.data.GOELAND_DEV_TOKEN}' | base64 -d`).
+<http://goeland.localhost>: the Goéland SPA, sign in with the dev token, which
+`scripts/get_k8s_dev_token.sh` copies to the clipboard (`-p` prints it).
 
 <http://grafana.localhost>, user `admin`, password in
 `kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d`.
