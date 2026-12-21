@@ -7,6 +7,8 @@ resources:
   - ../../apps/loki
   - ../../apps/tempo
   - ../../apps/otel-collector
+  - ../../apps/cnpg
+  - ../../apps/goeland
 patches:
   - path: patches/argocd.yaml
     target:
@@ -20,10 +22,15 @@ patches:
     target:
       kind: Application
       name: mimir
-  # Follow the dev branch. Add new Helm apps to this list.
+  - path: patches/goeland.yaml
+    target:
+      kind: Application
+      name: goeland
+  # Follow the dev branch. Add new Helm apps (chart + `ref: values` source) to this list;
+  # goeland has its own patch, its chart is in this repository.
   - target:
       kind: Application
-      name: ^(argocd|sealed-secrets|grafana|loki|tempo|otel-collector)$
+      name: ^(argocd|sealed-secrets|grafana|loki|tempo|otel-collector|cnpg)$
     patch: |-
       - op: replace
         path: /spec/sources/1/targetRevision
