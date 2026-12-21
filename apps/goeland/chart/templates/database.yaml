@@ -18,6 +18,9 @@ spec:
         - CREATE EXTENSION IF NOT EXISTS pgcrypto
         - CREATE EXTENSION IF NOT EXISTS pg_trgm
         - CREATE EXTENSION IF NOT EXISTS unaccent
+        # CloudNativePG withdraws CONNECT from PUBLIC. The runtime role is a managed role, created
+        # after this runs, so it can't be named here: grant PUBLIC (pg_hba still requires a login).
+        - GRANT CONNECT ON DATABASE {{ .Values.database.name }} TO PUBLIC
   managed:
     roles:
       - name: {{ .Values.database.appRole }}
