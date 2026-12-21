@@ -10,3 +10,6 @@ rules:
   indentation:
     spaces: 2
     indent-sequences: consistent
+# Helm templates are Go templates, not YAML: `helm lint` / `helm template` check them.
+ignore: |
+  apps/goeland/chart/templates/
