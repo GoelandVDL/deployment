@@ -87,7 +87,7 @@ The `goeland-poc` app syncs a chart that is in this repository, `apps/goeland-po
 | `Cluster` `goeland-db` | PostGIS 17 by CloudNativePG (`cnpg` app), one instance on a `local-path` volume. Created with the database `goeland` owned by `goeland`, and PostGIS, pgcrypto, pg_trgm and unaccent installed (PostGIS needs a superuser, so the operator does it, not the migration). Managed role `goeland_app` |
 | `Deployment` `goeland-poc` | One replica, `Recreate` (documents are on a node-local volume: never two writers). Init container `goeland-server migrate` runs as the owner `goeland` and grants `goeland_app`; the server runs as `goeland_app` with `GOELAND_DB_MIGRATE=verify` (the two roles of the app's `docs/PRODUCTION_READINESS.md` §2). Probes `/health` and `/readiness` |
 | `PersistentVolumeClaim` `goeland-poc-documents` | Uploaded documents and case exports, 5Gi |
-| `ConfigMap`, `Service`, `Ingress` | The server's settings, `goeland.localhost` (Traefik) |
+| `ConfigMap`, `Service`, `Ingress` | The server's settings, `goeland-poc.localhost` (Traefik) |
 
 The server reaches the database with `sslmode=verify-full`, checked against the cluster CA that
 CloudNativePG publishes in the `goeland-db-ca` secret (the app refuses a remote database otherwise).
@@ -176,7 +176,7 @@ loopback), user `admin`. On a fresh install the initial password is in
 `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d`;
 change it in the UI, then delete that secret.
 
-<http://goeland.localhost>: the Goéland SPA, sign in with the dev token, which
+<http://goeland-poc.localhost>: the Goéland SPA, sign in with the dev token, which
 `scripts/get_k8s_dev_token.sh` copies to the clipboard (`-p` prints it).
 
 <http://grafana.localhost>, user `admin`, password in
@@ -249,7 +249,7 @@ Overrides are all Kustomize (preview with `kubectl kustomize clusters/<cluster>`
 - **Mimir:** add `patches` to `clusters/<cluster>/mimir/kustomization.yaml`.
 - **Goéland chart:** values go under `valuesObject` in `patches/goeland-poc.yaml` too, over the defaults of
   `apps/goeland-poc/chart/values.yaml`. Render it with
-  `helm template goeland-poc apps/goeland-poc/chart --set ingress.host=goeland.localhost`.
+  `helm template goeland-poc apps/goeland-poc/chart --set ingress.host=goeland-poc.localhost`.
 - **Leaving an app out:** remove it from `resources` (and its patch from `patches`).
 
 A change under `apps/` reaches every cluster on the next sync.

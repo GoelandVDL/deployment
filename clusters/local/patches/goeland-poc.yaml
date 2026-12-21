@@ -5,9 +5,9 @@
   path: /spec/sources/0/helm/valuesObject
   value:
     ingress:
-      host: goeland.localhost
+      host: goeland-poc.localhost
     config:
-      GOELAND_PUBLIC_URL: http://goeland.localhost
+      GOELAND_PUBLIC_URL: http://goeland-poc.localhost
       # Traces to the collector (apps/otel-collector).
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.monitoring.svc:4318
 # GOELAND_DEV_TOKEN (goeland-poc-secrets) and the password of the runtime database role (goeland-poc-db-runtime).
