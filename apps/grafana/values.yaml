@@ -52,12 +52,15 @@ datasources:
           lokiSearch:
             datasourceUid: loki
 # Dashboards come from ConfigMaps labelled grafana_dashboard=1, in any namespace
-# (e.g. apps/goeland-poc/chart/templates/dashboard.yaml).
+# (e.g. apps/goeland-poc/chart/templates/dashboard.yaml). The grafana_folder
+# annotation of a ConfigMap names the Grafana folder of its dashboards.
 sidecar:
   dashboards:
     enabled: true
     label: grafana_dashboard
     labelValue: "1"
     searchNamespace: ALL
+    folderAnnotation: grafana_folder
     provider:
       allowUiUpdates: false
+      foldersFromFilesStructure: true
