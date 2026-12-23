@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DAGGER_VERSION: v1.0.0-beta.31
+  DAGGER_VERSION: v1.0.0
 
 jobs:
   # Make this job a required status check on main and dev.
